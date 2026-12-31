@@ -83,10 +83,11 @@ private val SideWidth = 72.dp
 fun RemotePane(ui: UiState, model: MainViewModel, onKeyboard: () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         // Opengeklapt is er veel breedte maar weinig hoogte: volume en afspelen gaan dan naast de D-pad.
-        val sideways = maxHeight < 560.dp && maxWidth >= 340.dp
+        // Op een smal scherm wordt dat krap, dus daar pas als het onder elkaar echt niet meer past.
+        val sideways = maxHeight < (if (maxWidth >= 400.dp) 560.dp else 470.dp) && maxWidth >= 340.dp
         val rows = if (sideways) 2 else 4
         val width = minOf(maxWidth, 460.dp) - 40.dp - if (sideways) (SideWidth + Gap) * 2 else 8.dp
-        val dpad = minOf(width, maxHeight - (RowHeight + Gap) * rows - 16.dp, 340.dp).coerceAtLeast(170.dp)
+        val dpad = minOf(width, maxHeight - (RowHeight + Gap) * rows - 16.dp, 340.dp).coerceAtLeast(minOf(width, 170.dp))
         val on = ui.connected
         Column(
             Modifier.widthIn(max = 460.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
