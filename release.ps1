@@ -30,5 +30,7 @@ git add gradle.properties
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) { git commit -m "Versie $Version"; Assert-Ok "Committen" }
 git push; Assert-Ok "Pushen"
+# Grote uploads van gh bleven hier via HTTP/2 hangen; HTTP/1.1 werkt wel.
+$env:GODEBUG = 'http2client=0'
 gh release create "v$Version" $apk --title "Versie $Version" --notes $Notes --target (git rev-parse HEAD)
 Assert-Ok "Publiceren"
